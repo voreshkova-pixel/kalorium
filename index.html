@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>КалориУм — ИИ для подсчёта калорий по фото</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: #ffffff;
+            color: #1f2937;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        h1, h2, h3 {
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section {
+            padding: 80px 0;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: #10b981;
+            color: white;
+            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1.5px solid #10b981;
+            color: #10b981;
+        }
+
+        .btn-outline:hover {
+            background-color: #10b981;
+            color: white;
+        }
+
+        /* Меню (навигация) */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #10b981;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #1f2937;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #10b981;
+        }
+
+        /* Hero (первый экран) */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+
+        .hero-content {
+            flex: 1;
+        }
+
+        .hero-image {
+            flex: 1;
+            text-align: center;
+            background: #f0fdf4;
+            border-radius: 40px;
+            padding: 40px 20px;
+        }
+
+        .hero-stats {
+            margin-top: 24px;
+            font-size: 0.9rem;
+            color: #4b5563;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Свойства продукта */
+        .features-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            justify-content: center;
+            margin: 40px 0 32px;
+        }
+
+        .feature-card {
+            background: #f9fafb;
+            padding: 28px 20px;
+            border-radius: 28px;
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            border: 1px solid #eef2f6;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        /* Шаги работы продукта */
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 32px;
+            margin: 48px 0 32px;
+        }
+
+        .step {
+            text-align: center;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .step-number {
+            background: #10b981;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin: 0 auto 16px;
+        }
+
+        /* Сравнение с аналогами */
+        .comparison-table {
+            background: #f9fafb;
+            border-radius: 32px;
+            padding: 24px;
+            margin: 40px 0;
+            overflow-x: auto;
+        }
+
+        .comparison-table table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .comparison-table th {
+            background: #10b981;
+            color: white;
+        }
+
+        .green-check {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        /* Команда */
+        .team {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 32px;
+            margin: 48px 0;
+        }
+
+        .team-member {
+            text-align: center;
+            width: 180px;
+        }
+
+        .team-avatar {
+            width: 120px;
+            height: 120px;
+            background: #e5e7eb;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        /* Отзывы */
+        .testimonials {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 48px 0;
+        }
+
+        .testimonial {
+            background: #f9fafb;
+            padding: 24px;
+            border-radius: 24px;
+            flex: 1;
+            border: 1px solid #eef2f6;
+        }
+
+        .stars {
+            color: #f59e0b;
+            margin-bottom: 12px;
+        }
+
+        /* Партнёры */
+        .partners {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin: 48px 0;
+        }
+
+        .partner-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: #f3f4f6;
+            padding: 12px 24px;
+            border-radius: 40px;
+        }
+
+        /* Сертификаты и награды */
+        .certificates {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            margin: 48px 0;
+        }
+
+        .cert-badge {
+            background: #f0fdf4;
+            padding: 16px 24px;
+            border-radius: 60px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Примеры работ */
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            margin: 48px 0;
+        }
+
+        .example-item {
+            background: #f9fafb;
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            width: 200px;
+        }
+
+        .example-img {
+            font-size: 4rem;
+        }
+
+        /* Целевое действие */
+        .cta-section {
+            text-align: center;
+            background: #1f2937;
+            color: white;
+            border-radius: 48px;
+            padding: 64px 32px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 32px 0 24px;
+        }
+
+        .email-form {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .email-input {
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: none;
+            width: 260px;
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 32px;
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.8rem; }
+            .container { padding: 0 20px; }
+            .section { padding: 56px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- МЕНЮ (навигация) -->
+    <div class="container">
+        <div class="navbar">
+            <div class="logo">📸 КалориУм</div>
+            <div class="nav-links">
+                <a href="#">Главная</a>
+                <a href="#product">Продукт</a>
+                <a href="#benefits">Выгоды</a>
+                <a href="#trust">Доверие</a>
+                <a href="#cta">Скачать</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ПЕРВЫЙ ЭКРАН (Обложка) ==================== -->
+    <div class="container">
+        <div class="hero">
+            <div class="hero-content">
+                <!-- ЗАГОЛОВОК СТРАНИЦЫ -->
+                <h1>Считайте калории по фото <span style="color:#10b981;">за 3 секунды</span></h1>
+                <!-- ПОДЗАГОЛОВОК -->
+                <p style="font-size: 1.2rem; color: #4b5563; margin-bottom: 24px;">Просто сфотографируйте еду — нейросеть КалориУм распознаст блюдо, рассчитает КБЖУ и добавит в дневник.</p>
+                <!-- КНОПКА CTA (Call to Action) -->
+                <a href="#cta" class="btn btn-primary" style="font-size: 1.1rem;">🍽️ Попробовать бесплатно →</a>
+                <div class="hero-stats">
+                    <span>⭐ 4.8 ★ (1 200+ отзывов)</span>
+                    <span>👥 15 000+ пользователей</span>
+                </div>
+            </div>
+            <!-- КДПВ (картинка, привлекающая внимание) -->
+            <div class="hero-image">
+                <div style="font-size: 5rem;">📱🍕</div>
+                <p style="margin-top: 16px;">пицца Маргарита → 285 ккал/100г</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== РАЗДЕЛ "ПРОДУКТ" ==================== -->
+    <div class="section" id="product">
+        <div class="container">
+            <h2>⚙️ Продукт — КалориУм</h2>
+
+            <!-- УТП (Уникальное торговое предложение) -->
+            <div style="background: #10b98110; padding: 24px; border-radius: 32px; text-align: center; margin-bottom: 40px;">
+                <p style="font-size: 1.3rem; font-weight: bold;">📸 Единственное приложение, которое распознаёт еду по фото с точностью до 90% и ведёт умный дневник КБЖУ</p>
+            </div>
+
+            <!-- НАЗНАЧЕНИЕ ПРОДУКТА (что обеспечивает) -->
+            <h3 style="margin-bottom: 24px;">Что даёт КалориУм:</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Автоматический дневник</h3>
+                    <p>Ежедневный учёт калорий, белков, жиров, углеводов</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>График прогресса</h3>
+                    <p>Отслеживайте динамику веса и привычек питания</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💡</div>
+                    <h3>Персональные рекомендации</h3>
+                    <p>Что съесть, чтобы уложиться в норму</p>
+                </div>
+            </div>
+
+            <!-- СВОЙСТВА ПРОДУКТА (технологии) -->
+            <h3 style="margin-bottom: 24px; margin-top: 40px;">Технологии КалориУм</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3>Нейросеть</h3>
+                    <p>Обучена на 50 000+ фотографиях блюд</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>База 10 000+ продуктов</h3>
+                    <p>С точными таблицами КБЖУ</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡️</div>
+                    <h3>Скорость</h3>
+                    <p>Распознавание за 3 секунды</p>
+                </div>
+            </div>
+
+            <!-- СРАВНЕНИЕ СВОЙСТВ АНАЛОГОВ -->
+            <h3 style="margin-bottom: 24px;">Сравнение с аналогами</h3>
+            <div class="comparison-table">
+                <table>
+                    <tr>
+                        <th>Функция</th>
+                        <th>КалориУм</th>
+                        <th>Другие приложения</th>
+                    </tr>
+                    <tr>
+                        <td>Распознавание по фото</td>
+                        <td class="green-check">✅ Да (90% точность)</td>
+                        <td>❌ Ручной ввод</td>
+                    </tr>
+                    <tr>
+                        <td>Автоматический дневник</td>
+                        <td class="green-check">✅ Да</td>
+                        <td>⚠️ Частично</td>
+                    </tr>
+                    <tr>
+                        <td>Персональные рекомендации</td>
+                        <td class="green-check">✅ Да</td>
+                        <td>❌ Нет</td>
+                    </tr>
+                    <tr>
+                        <td>База блюд</td>
+                        <td class="green-check">10 000+</td>
+                        <td>2 000–5 000</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- КОМАНДА (представление работников) -->
+            <h3 style="margin-bottom: 24px;">Команда КалориУм</h3>
+            <div class="team">
+                <div class="team-member">
+                    <div class="team-avatar">👩‍💻</div>
+                    <h4>Анна Миронова</h4>
+                    <p>CEO, основатель</p>
+                </div>
+                <div class="team-member">
+                    <div class="team-avatar">🧠</div>
+                    <h4>Дмитрий Орлов</h4>
+                    <p>Lead AI-инженер</p>
+                </div>
+                <div class="team-member">
+                    <div class="team-avatar">🎨</div>
+                    <h4>Елена Соколова</h4>
+                    <p>Продуктовый дизайнер</p>
+                </div>
+                <div class="team-member">
+                    <div class="team-avatar">📱</div>
+                    <h4>Игорь Петров</h4>
+                    <p>Mobile-разработчик</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== РАЗДЕЛ "ВЫГОДЫ" ==================== -->
+    <div class="section" id="benefits">
+        <div class="container">
+            <h2>Почему КалориУм — это выгодно</h2>
+            <!-- СПИСОК ВЫГОД -->
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⏱️</div>
+                    <h3>Экономия времени</h3>
+                    <p>3 секунды вместо 10 минут на ручной ввод</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Точность ±15%</h3>
+                    <p>Достаточно для контроля веса и привычек</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Бесплатно</h3>
+                    <p>Базовая версия — бесплатно. Premium — по подписке</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Не надоест</h3>
+                    <p>Автораспознавание делает ведение дневника лёгким</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== РАЗДЕЛ "ДОВЕРИЕ" ==================== -->
+    <div class="section" id="trust">
+        <div class="container">
+            <h2>Нам доверяют</h2>
+
+            <!-- ОТЗЫВЫ -->
+            <div class="testimonials">
+                <div class="testimonial">
+                    <div class="stars">★★★★★</div>
+                    <p>«Раньше тратила 15 минут на завтрак. Теперь — секунда. Ошибки бывают, но редко.»</p>
+                    <strong>— Анна</strong>
+                </div>
+                <div class="testimonial">
+                    <div class="stars">★★★★★</div>
+                    <p>«Сначала сомневался, но нейросеть реально работает. Удобно видеть динамику КБЖУ.»</p>
+                    <strong>— Максим</strong>
+                </div>
+                <div class="testimonial">
+                    <div class="stars">★★★★★</div>
+                    <p>«Лучшее приложение для тех, кто следит за весом и не хочет возиться с калькуляторами.»</p>
+                    <strong>— Елена</strong>
+                </div>
+            </div>
+
+            <!-- ПАРТНЁРЫ -->
+            <h3 style="margin-bottom: 24px;">Партнёры</h3>
+            <div class="partners">
+                <div class="partner-logo">FitTech</div>
+                <div class="partner-logo">HealthApp</div>
+                <div class="partner-logo">NutriClub</div>
+                <div class="partner-logo">WellnessPro</div>
+            </div>
+
+            <!-- ПРИМЕРЫ РАБОТ (визуальные образы) -->
+            <h3 style="margin-bottom: 24px;">Примеры распознавания</h3>
+            <div class="examples">
+                <div class="example-item">
+                    <div class="example-img">🍕</div>
+                    <p>Пицца Маргарита<br>285 ккал/100г</p>
+                </div>
+                <div class="example-item">
+                    <div class="example-img">🥗</div>
+                    <p>Греческий салат<br>120 ккал/100г</p>
+                </div>
+                <div class="example-item">
+                    <div class="example-img">🍣</div>
+                    <p>Роллы Филадельфия<br>210 ккал/100г</p>
+                </div>
+                <div class="example-item">
+                    <div class="example-img">🍲</div>
+                    <p>Борщ<br>60 ккал/100г</p>
+                </div>
+            </div>
+
+            <!-- СЕРТИФИКАТЫ И НАГРАДЫ -->
+            <h3 style="margin-bottom: 24px;">Награды и сертификаты</h3>
+            <div class="certificates">
+                <div class="cert-badge">🏆 Best AI App 2025</div>
+                <div class="cert-badge">⭐ 4.8 в App Store</div>
+                <div class="cert-badge">🏅 Выбор пользователей</div>
+                <div class="cert-badge">🔒 GDPR / Защита данных</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== РАЗДЕЛ "ЦЕЛЕВОЕ ДЕЙСТВИЕ" ==================== -->
+    <div class="section" id="cta">
+        <div class="container">
+            <div class="cta-section">
+                <!-- ПРИЗЫВ К ДЕЙСТВИЮ -->
+                <h2 style="color: white; margin-bottom: 16px;">🚀 Готовы начать?</h2>
+                <p style="margin-bottom: 24px;">Скачайте КалориУм и считайте калории с удовольствием.</p>
+                <!-- КНОПКИ CTA -->
+                <div class="cta-buttons">
+                    <a href="#" class="btn btn-primary">📱 Скачать в App Store</a>
+                    <a href="#" class="btn btn-outline" style="background: white; color:#1f2937;">🤖 Скачать в Google Play</a>
+                </div>
+                <p style="margin: 24px 0 8px;">или получите ссылку на почту:</p>
+                <!-- ФОРМА РЕГИСТРАЦИИ -->
+                <div class="email-form">
+                    <input type="email" placeholder="Ваш email" class="email-input">
+                    <button class="btn btn-primary" style="padding: 12px 24px;">Отправить</button>
+                </div>
+                <p style="font-size: 0.7rem; margin-top: 24px;">Нажимая «Отправить», вы соглашаетесь с политикой конфиденциальности.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 КалориУм. Сделано для контроля питания и здоровых привычек.
+    </footer>
+</body>
+</html>
